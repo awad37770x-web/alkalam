@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="عائلة الكلام">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" href="icon.png">
+<title>عائلة الكلام</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:17px/1.6 system-ui,Tahoma,sans-serif;background:#f0f3f9;color:#172033}
+[hidden]{display:none!important}
+.screen{max-width:520px;margin:auto;height:100dvh;display:flex;flex-direction:column;gap:10px;padding:calc(12px + env(safe-area-inset-top)) 14px calc(12px + env(safe-area-inset-bottom))}
+.center{justify-content:center;text-align:center}
+img{width:100px;border-radius:24px;margin:auto}
+input,button{font:inherit;font-size:16px;border-radius:12px;border:1px solid #cbd3e3;padding:11px 13px;background:#fff;color:#172033;min-width:0}
+button{background:#1f4e9c;color:#fff;border:0}
+.alt{background:#dde5f3;color:#172033}
+form{display:flex;flex-direction:column;gap:10px}
+.card{background:#fff;border-radius:14px;padding:10px 14px}
+#msgs{flex:1;overflow:auto;display:flex;flex-direction:column;gap:6px}
+.m{background:#fff;border-radius:14px;padding:6px 12px;max-width:85%;align-self:flex-end;white-space:pre-wrap;overflow-wrap:anywhere}
+.m.me{align-self:flex-start;background:#d5e3fb}
+small{color:#5d6880;display:block}
+.row{flex-direction:row}.row input{flex:1}
+</style>
+</head>
+<body>
+<div id="login" class="screen center">
+<img src="icon.png" alt="شعار عائلة الكلام"><h2>أهلا بك بعائلة كلام</h2>
+<form id="fl"><input id="u" placeholder="اسم المستخدم بالإنجليزي، مثل awad" dir="ltr" autocapitalize="none" autocomplete="username" required><input id="p" type="password" placeholder="الباسورد (6 على الأقل)" autocomplete="current-password" minlength="6" required><button value="in">دخول</button><button value="new" class="alt">أول مرة: إنشاء حساب</button></form>
+<div id="err"></div>
+</div>
+<div id="wait" class="screen center" hidden>
+<h2>بانتظار الموافقة</h2><p>أرسل هذا العنوان لمسؤول التطبيق عشان يضيفك:</p><div class="card" id="addr" dir="ltr"></div>
+<button id="retry">أضافني، حاول الآن</button><button class="alt out">خروج</button>
+</div>
+<div id="app" class="screen" hidden>
+<b id="hello"></b>
+<div class="card"><b>جمعة العائلة</b><div id="fri">لم يحدد الموعد بعد</div><form id="ff" class="row"><input id="ft" type="time" required aria-label="الوقت"><input id="fp" placeholder="المكان"><button>حدد</button></form></div>
+<div id="msgs"></div>
+<form id="fm" class="row"><input id="t" placeholder="اكتب رسالة" maxlength="1000" autocomplete="off"><button>أرسل</button></form>
+<button class="alt out">تسجيل الخروج</button>
+</div>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script>
+firebase.initializeApp({apiKey:"AIzaSyDc9i_y1nDLeeNjuXDl-DK4JTnPYFgPsow",authDomain:"alkalam-family.firebaseapp.com",projectId:"alkalam-family",storageBucket:"alkalam-family.firebasestorage.app",messagingSenderId:"244720239866",appId:"1:244720239866:web:c022066193380d3fba7543"});
+const auth=firebase.auth(),db=firebase.firestore(),$=i=>document.getElementById(i);
+const show=id=>['login','wait','app'].forEach(s=>$(s).hidden=s!==id);
+let stop=[];
+const fail=()=>alert('تعذر الإرسال. تأكد من الإنترنت.');
+$('fl').onsubmit=async e=>{e.preventDefault();$('err').textContent='';
+const name=$('u').value.trim().toLowerCase();
+if(!/^[a-z0-9._]{3,}$/.test(name))return $('err').textContent='اسم المستخدم: حروف إنجليزية أو أرقام، 3 على الأقل';
+const mail=name+'@lamma.example',pw=$('p').value;
+try{await(e.submitter&&e.submitter.value==='new'?auth.createUserWithEmailAndPassword(mail,pw):auth.signInWithEmailAndPassword(mail,pw))}
+catch(x){$('err').textContent=x.code==='auth/email-already-in-use'?'الاسم مستخدم، اختر غيره أو اضغط دخول':x.code==='auth/network-request-failed'?'ما فيه إنترنت':'تعذر الدخول، تأكد من الاسم والباسورد ('+x.code+')'}};
+async function enter(user){
+stop.forEach(f=>f());stop=[];$('msgs').replaceChildren();
+if(!user)return show('login');
+let me,names={};
+try{me=(await db.doc('members/'+user.email).get()).data();if(!me)throw 0;
+(await db.collection('members').get()).forEach(d=>names[d.id]=d.data().name)}
+catch(x){$('addr').textContent=user.email;return show('wait')}
+show('app');$('p').value='';$('hello').textContent='مرحبا '+me.name;$('ff').hidden=me.canSetFriday!==true;
+stop.push(db.doc('family/friday').onSnapshot(s=>{const d=s.data();if(d)$('fri').textContent='الساعة '+d.t+(d.p?'، '+d.p:'')+' (حدده '+(names[d.by]||'')+')'}));
+const chat=db.collection('rooms/all/messages');
+stop.push(chat.orderBy('at').limitToLast(100).onSnapshot(s=>{$('msgs').replaceChildren(...s.docs.map(d=>{const m=d.data(),x=document.createElement('div'),h=document.createElement('small');x.className='m'+(m.from===user.email?' me':'');h.textContent=names[m.from]||m.from.split('@')[0];x.append(h,m.text);return x}));$('msgs').scrollTop=1e9}));
+$('fm').onsubmit=e=>{e.preventDefault();const text=$('t').value.trim();if(!text)return;$('t').value='';chat.add({from:user.email,text,at:firebase.firestore.FieldValue.serverTimestamp()}).catch(fail)};
+$('ff').onsubmit=e=>{e.preventDefault();db.doc('family/friday').set({t:$('ft').value,p:$('fp').value.trim(),by:user.email}).catch(fail)};
+}
+auth.onAuthStateChanged(enter);
+$('retry').onclick=()=>enter(auth.currentUser);
+document.querySelectorAll('.out').forEach(b=>b.onclick=()=>auth.signOut());
+</script>
+</body>
+</html>
