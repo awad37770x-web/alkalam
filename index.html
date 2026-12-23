@@ -6,73 +6,106 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="عائلة الكلام">
 <link rel="apple-touch-icon" href="icon.png">
-<link rel="icon" href="icon.png">
+<link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa&family=Tajawal&family=Cairo&family=Almarai&family=Amiri&family=Reem+Kufi&family=Changa&family=El+Messiri&family=Noto+Naskh+Arabic&family=Readex+Pro&display=swap" rel="stylesheet">
 <title>عائلة الكلام</title>
 <style>
+:root{--m:#1f4e9c}
 *{box-sizing:border-box}
-body{margin:0;font:17px/1.6 system-ui,Tahoma,sans-serif;background:#f0f3f9;color:#172033}
+body{margin:0;font:17px/1.6 var(--f,"Tajawal"),Tahoma,sans-serif;color:#172033;background:linear-gradient(160deg,color-mix(in srgb,var(--m) 25%,#f0f3f9),#f0f3f9 55%) fixed}
 [hidden]{display:none!important}
-.screen{max-width:520px;margin:auto;height:100dvh;display:flex;flex-direction:column;gap:10px;padding:calc(12px + env(safe-area-inset-top)) 14px calc(12px + env(safe-area-inset-bottom))}
+.screen{max-width:520px;margin:auto;height:100dvh;display:flex;flex-direction:column;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 14px calc(8px + env(safe-area-inset-bottom))}
 .center{justify-content:center;text-align:center}
 img{width:100px;border-radius:24px;margin:auto}
-input,button{font:inherit;font-size:16px;border-radius:12px;border:1px solid #cbd3e3;padding:11px 13px;background:#fff;color:#172033;min-width:0}
-button{background:#1f4e9c;color:#fff;border:0}
-.alt{background:#dde5f3;color:#172033}
-form{display:flex;flex-direction:column;gap:10px}
-.card{background:#fff;border-radius:14px;padding:10px 14px}
-#msgs{flex:1;overflow:auto;display:flex;flex-direction:column;gap:6px}
-.m{background:#fff;border-radius:14px;padding:6px 12px;max-width:85%;align-self:flex-end;white-space:pre-wrap;overflow-wrap:anywhere}
-.m.me{align-self:flex-start;background:#d5e3fb}
+input,button,select{font:inherit;font-size:16px;border-radius:12px;border:1px solid #cbd3e3;padding:10px 12px;background:#fff;color:#172033;min-width:0}
+button{background:var(--m);color:#fff;border:0}
+form{display:flex;flex-direction:column;gap:8px}
+.card,.m,.li{background:#fffb;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid #fff;border-radius:14px;padding:8px 14px}
+.tab{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:8px}
+.li{color:#172033;text-align:start;flex:none}
+.m{max-width:85%;align-self:flex-end;white-space:pre-wrap;overflow-wrap:anywhere;flex:none}.m.me{align-self:flex-start;background:#d5e3fb}
 small{color:#5d6880;display:block}
 .row{flex-direction:row}.row input{flex:1}
+nav{display:flex;background:#fff9;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-radius:18px}
+nav button{flex:1;background:none;color:#5d6880}nav button.on{color:var(--m);font-weight:700}
+.tn{display:flex;flex-direction:column;align-items:center}.tn>span{background:#fff;border:2px solid var(--m);border-radius:20px;padding:2px 10px;font-size:14px}
+.k{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;border-top:2px solid var(--m);margin-top:10px;padding-top:8px;width:100%}
+#tree>.tn>.k{flex-direction:column;gap:12px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.dot{width:44px;height:44px;border-radius:50%}
 </style>
 </head>
 <body>
 <div id="login" class="screen center">
-<img src="icon.png" alt="شعار عائلة الكلام"><h2>أهلا بك بعائلة كلام</h2>
-<form id="fl"><input id="u" placeholder="اسم المستخدم بالإنجليزي، مثل awad" dir="ltr" autocapitalize="none" autocomplete="username" required><input id="p" type="password" placeholder="الباسورد (6 على الأقل)" autocomplete="current-password" minlength="6" required><button value="in">دخول</button><button value="new" class="alt">أول مرة: إنشاء حساب</button></form>
+<img src="icon.png" alt="شعار العائلة"><h2>أهلا بك بعائلة كلام</h2>
+<form id="fl"><input id="u" placeholder="اسم المستخدم" dir="ltr" autocapitalize="none" autocomplete="username" required><input id="p" type="password" placeholder="الباسورد" autocomplete="current-password" minlength="6" required><button value="in">دخول</button><button value="new">أول مرة: إنشاء حساب</button></form>
 <div id="err"></div>
 </div>
-<div id="wait" class="screen center" hidden>
-<h2>بانتظار الموافقة</h2><p>أرسل هذا العنوان لمسؤول التطبيق عشان يضيفك:</p><div class="card" id="addr" dir="ltr"></div>
-<button id="retry">أضافني، حاول الآن</button><button class="alt out">خروج</button>
-</div>
+<div id="wait" class="screen center" hidden><h2>بانتظار الموافقة</h2><p>أرسل هذا العنوان للمسؤول:</p><div class="card" id="addr" dir="ltr"></div><button id="retry">أضافني، حاول الآن</button><button class="out">خروج</button></div>
 <div id="app" class="screen" hidden>
 <b id="hello"></b>
+<section class="tab" id="s0">
 <div class="card"><b>جمعة العائلة</b><div id="fri">لم يحدد الموعد بعد</div><form id="ff" class="row"><input id="ft" type="time" required aria-label="الوقت"><input id="fp" placeholder="المكان"><button>حدد</button></form></div>
-<div id="msgs"></div>
-<form id="fm" class="row"><input id="t" placeholder="اكتب رسالة" maxlength="1000" autocomplete="off"><button>أرسل</button></form>
-<button class="alt out">تسجيل الخروج</button>
+<div id="list" class="tab"></div>
+<details id="ng"><summary>مجموعة جديدة</summary><form id="fg"><input id="gn" placeholder="اسم المجموعة" required><div class="chips" id="gm"></div><button>أنشئ</button></form></details>
+</section>
+<section class="tab" id="s1" hidden><div class="row" style="display:flex;gap:8px"><button id="back">رجوع</button><b id="title"></b></div><div id="msgs" class="tab"></div><form id="fm" class="row"><input id="t" placeholder="اكتب رسالة" maxlength="1000" autocomplete="off"><button>أرسل</button></form></section>
+<section class="tab" id="s2" hidden><div id="tree"></div></section>
+<section class="tab" id="s3" hidden><div class="card" id="date"></div><select id="city" aria-label="المدينة"></select><div id="pray" class="tab"></div><small>بطريقة أم القرى، طابقها مع التقويم الرسمي.</small></section>
+<section class="tab" id="s4" hidden><div class="card">اللون<div class="chips" id="colors"></div></div><div class="card">الخط<select id="font"></select></div><button class="out">تسجيل الخروج</button></section>
+<nav><button data-s="0">المحادثة</button><button data-s="2">الشجرة</button><button data-s="4">الإعدادات</button><button data-s="3">الصلاة</button></nav>
 </div>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/adhan@4.4.3/lib/bundles/adhan.umd.min.js"></script>
 <script>
 firebase.initializeApp({apiKey:"AIzaSyDc9i_y1nDLeeNjuXDl-DK4JTnPYFgPsow",authDomain:"alkalam-family.firebaseapp.com",projectId:"alkalam-family",storageBucket:"alkalam-family.firebasestorage.app",messagingSenderId:"244720239866",appId:"1:244720239866:web:c022066193380d3fba7543"});
 const auth=firebase.auth(),db=firebase.firestore(),$=i=>document.getElementById(i);
+const el=(tag,text,cls)=>{const x=document.createElement(tag);if(text)x.textContent=text;if(cls)x.className=cls;return x};
 const show=id=>['login','wait','app'].forEach(s=>$(s).hidden=s!==id);
-let stop=[];
-const fail=()=>alert('تعذر الإرسال. تأكد من الإنترنت.');
+const page=n=>{[0,1,2,3,4].forEach(i=>$('s'+i).hidden=i!==n);document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',+b.dataset.s===n))};
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>page(+b.dataset.s));
+const fail=()=>alert('تعذر التنفيذ. تأكد من الإنترنت.');
+let stop=[],chatStop,user,names={},rooms=[];
 $('fl').onsubmit=async e=>{e.preventDefault();$('err').textContent='';
-const name=$('u').value.trim().toLowerCase();
-if(!/^[a-z0-9._]{3,}$/.test(name))return $('err').textContent='اسم المستخدم: حروف إنجليزية أو أرقام، 3 على الأقل';
-const mail=name+'@lamma.example',pw=$('p').value;
-try{await(e.submitter&&e.submitter.value==='new'?auth.createUserWithEmailAndPassword(mail,pw):auth.signInWithEmailAndPassword(mail,pw))}
-catch(x){$('err').textContent=x.code==='auth/email-already-in-use'?'الاسم مستخدم، اختر غيره أو اضغط دخول':x.code==='auth/network-request-failed'?'ما فيه إنترنت':'تعذر الدخول، تأكد من الاسم والباسورد ('+x.code+')'}};
-async function enter(user){
-stop.forEach(f=>f());stop=[];$('msgs').replaceChildren();
-if(!user)return show('login');
-let me,names={};
-try{me=(await db.doc('members/'+user.email).get()).data();if(!me)throw 0;
-(await db.collection('members').get()).forEach(d=>names[d.id]=d.data().name)}
-catch(x){$('addr').textContent=user.email;return show('wait')}
-show('app');$('p').value='';$('hello').textContent='مرحبا '+me.name;$('ff').hidden=me.canSetFriday!==true;
+const n=$('u').value.trim().toLowerCase(),pw=$('p').value;
+if(!/^[a-z0-9._]{3,}$/.test(n))return $('err').textContent='الاسم بالإنجليزي، 3 حروف على الأقل';
+try{await auth[e.submitter&&e.submitter.value==='new'?'createUserWithEmailAndPassword':'signInWithEmailAndPassword'](n+'@lamma.example',pw)}catch(x){$('err').textContent='تعذر الدخول، تأكد من الاسم والباسورد ('+x.code+')'}};
+function open(id,title){if(chatStop)chatStop();page(1);$('title').textContent=title;$('msgs').replaceChildren();
+const c=db.collection('rooms/'+id+'/messages');
+chatStop=c.orderBy('at').limitToLast(100).onSnapshot(s=>{$('msgs').replaceChildren(...s.docs.map(d=>{const m=d.data(),x=el('div','','m'+(m.from===user.email?' me':''));x.append(el('small',names[m.from]||m.from.split('@')[0]),m.text);return x}));$('msgs').scrollTop=1e9},fail);
+$('fm').onsubmit=e=>{e.preventDefault();const text=$('t').value.trim();if(!text)return;$('t').value='';c.add({from:user.email,text,at:firebase.firestore.FieldValue.serverTimestamp()}).catch(fail)}}
+$('back').onclick=()=>page(0);
+function list(){const item=(t,f)=>{const b=el('button',t,'li');b.onclick=f;return b};
+$('list').replaceChildren(item('عائلة الكلام',()=>open('all','عائلة الكلام')),
+...rooms.filter(r=>r.name).map(r=>item(r.name,()=>open(r.id,r.name))),
+...Object.keys(names).filter(m=>m!==user.email).map(m=>item(names[m],async()=>{const id=[user.email,m].sort().join('_');try{if(!rooms.some(r=>r.id===id))await db.doc('rooms/'+id).set({members:[user.email,m]});open(id,names[m])}catch(x){fail()}})))}
+$('fg').onsubmit=e=>{e.preventDefault();const members=[user.email,...[...$('gm').querySelectorAll(':checked')].map(i=>i.value)];db.collection('rooms').add({name:$('gn').value.trim(),members}).catch(fail);e.target.reset();$('ng').open=false};
+async function enter(u){stop.forEach(f=>f());stop=[];if(chatStop)chatStop();user=u;
+if(!u)return show('login');
+let me;names={};
+try{me=(await db.doc('members/'+u.email).get()).data();if(!me)throw 0;(await db.collection('members').get()).forEach(d=>names[d.id]=d.data().name)}catch(x){$('addr').textContent=u.email;return show('wait')}
+show('app');page(0);$('p').value='';$('hello').textContent='مرحبا '+me.name;$('ff').hidden=me.canSetFriday!==true;
+$('gm').replaceChildren(...Object.keys(names).filter(m=>m!==u.email).map(m=>{const l=el('label'),c=el('input');c.type='checkbox';c.value=m;l.append(c,' '+names[m]);return l}));
+stop.push(db.collection('rooms').where('members','array-contains',u.email).onSnapshot(s=>{rooms=s.docs.map(d=>({id:d.id,...d.data()}));list()}));
 stop.push(db.doc('family/friday').onSnapshot(s=>{const d=s.data();if(d)$('fri').textContent='الساعة '+d.t+(d.p?'، '+d.p:'')+' (حدده '+(names[d.by]||'')+')'}));
-const chat=db.collection('rooms/all/messages');
-stop.push(chat.orderBy('at').limitToLast(100).onSnapshot(s=>{$('msgs').replaceChildren(...s.docs.map(d=>{const m=d.data(),x=document.createElement('div'),h=document.createElement('small');x.className='m'+(m.from===user.email?' me':'');h.textContent=names[m.from]||m.from.split('@')[0];x.append(h,m.text);return x}));$('msgs').scrollTop=1e9}));
-$('fm').onsubmit=e=>{e.preventDefault();const text=$('t').value.trim();if(!text)return;$('t').value='';chat.add({from:user.email,text,at:firebase.firestore.FieldValue.serverTimestamp()}).catch(fail)};
-$('ff').onsubmit=e=>{e.preventDefault();db.doc('family/friday').set({t:$('ft').value,p:$('fp').value.trim(),by:user.email}).catch(fail)};
-}
+$('ff').onsubmit=e=>{e.preventDefault();db.doc('family/friday').set({t:$('ft').value,p:$('fp').value.trim(),by:u.email}).catch(fail)};pray()}
+const R='عوض عامر',tree=['عواطف عوض','عامر عوض','فخري عوض','سهير عوض','مجاهد عوض','محمد عوض','عبدالله مجاهد','محمد عامر','فهد مجاهد','عوض عبدالله','ملاك مجاهد','مزن مجاهد','منجد عامر','منار مجاهد','ميار مجاهد','مرام مجاهد'];
+const par=n=>n.endsWith(' عامر')?'عامر عوض':n.endsWith(' مجاهد')?'مجاهد عوض':n==='عوض عبدالله'?'عواطف عوض':R;
+const node=n=>{const x=el('div','','tn'),kids=tree.filter(c=>par(c)===n);x.append(el('span',n));if(kids.length){const k=el('div','','k');k.append(...kids.map(node));x.append(k)}return x};
+$('tree').append(node(R));
+const cities={'المنامة':[26.2285,50.586],'الرفاع':[26.13,50.555],'مدينة سلمان':[26.19,50.46]};
+for(const c in cities)$('city').add(new Option(c));
+function pray(){$('date').textContent=['islamic-umalqura','gregory'].map(c=>new Date().toLocaleDateString('ar-SA-u-ca-'+c,{weekday:'long',day:'numeric',month:'long',year:'numeric'})).join(' | ');
+try{const t=new adhan.PrayerTimes(new adhan.Coordinates(...cities[$('city').value]),new Date(),adhan.CalculationMethod.UmmAlQura());
+$('pray').replaceChildren(...[['الفجر','fajr'],['الشروق','sunrise'],['الظهر','dhuhr'],['العصر','asr'],['المغرب','maghrib'],['العشاء','isha']].map(([n,k])=>el('div',n+': '+t[k].toLocaleTimeString('ar-SA',{hour:'numeric',minute:'2-digit',timeZone:'Asia/Bahrain'}),'li')))}catch(x){$('pray').textContent='تعذر حساب المواقيت'}}
+$('city').onchange=pray;
+const get=k=>{try{return localStorage.getItem(k)}catch(x){}},put=(k,v)=>{try{localStorage.setItem(k,v)}catch(x){}};
+const style=(k,v)=>{document.documentElement.style.setProperty(k,v);put(k,v)};
+['--m','--f'].forEach(k=>get(k)&&style(k,get(k)));
+['#1f4e9c','#5b3a9e','#8a1f3d','#7a4a24','#33404f','#a82d6e'].forEach((c,i)=>{const b=el('button','','dot');b.style.background=c;b.setAttribute('aria-label','لون '+(i+1));b.onclick=()=>style('--m',c);$('colors').append(b)});
+Object.entries({Tajawal:'تجوال','Aref Ruqaa':'الرقعة',Cairo:'القاهرة',Almarai:'المراعي',Amiri:'الأميري','Reem Kufi':'الكوفي',Changa:'تشانجا','El Messiri':'المسيري','Noto Naskh Arabic':'النسخ','Readex Pro':'ريدكس'}).forEach(([k,v])=>$('font').add(new Option(v,'"'+k+'"')));
+if(get('--f'))$('font').value=get('--f');
+$('font').onchange=()=>style('--f',$('font').value);
 auth.onAuthStateChanged(enter);
 $('retry').onclick=()=>enter(auth.currentUser);
 document.querySelectorAll('.out').forEach(b=>b.onclick=()=>auth.signOut());
